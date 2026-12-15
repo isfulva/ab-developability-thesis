@@ -1,0 +1,36 @@
+# Weights, tensors, structures, archives
+*.pt
+*.pth
+*.ckpt
+*.bin
+*.safetensors
+*.pdb
+*.cif
+*.tar
+*.tar.gz
+*.tgz
+*.zip
+*.gz
+*.h5
+*.hdf5
+*.npz
+*.npy
+
+# External / runtime directories
+data/
+runs/
+tools/
+tmp/
+tb/
+logs/
+wandb/
+events.out.tfevents*
+
+# Python & OS
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+.vscode/
