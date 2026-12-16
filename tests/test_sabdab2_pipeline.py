@@ -24,14 +24,14 @@ VOCAB_FILE = "/mnt/data4T/ZhangXuanZhe/Nano_MPNN/Nanompnn/checkpoints/vocab.txt"
 
 
 def _make_extended_backbone(i: int) -> dict[str, np.ndarray]:
-    """Generate realistic trans-peptide N/CA/C/O geometry (~3.6 A CA-CA, 1.34 A C-N)."""
-    x0 = i * 3.6
+    """Generate equilibrium ff14SB trans-peptide N/CA/C/O geometry (N-CA=1.46, CA-C=1.52, CA-CA=3.80 A)."""
+    x0 = i * 3.80
     sign = 1.0 if i % 2 == 0 else -1.0
     return {
-        "N": np.array([x0 - 1.20, -0.50 * sign, 0.30 * sign], dtype=np.float32),
+        "N": np.array([x0 - 1.22, -0.80 * sign, 0.0], dtype=np.float32),
         "CA": np.array([x0, 0.0, 0.0], dtype=np.float32),
-        "C": np.array([x0 + 1.20, 0.50 * sign, 0.30 * sign], dtype=np.float32),
-        "O": np.array([x0 + 1.30, 1.72 * sign, 0.35 * sign], dtype=np.float32),
+        "C": np.array([x0 + 1.25, 0.86 * sign, 0.0], dtype=np.float32),
+        "O": np.array([x0 + 1.25, 2.09 * sign, 0.0], dtype=np.float32),
     }
 
 
