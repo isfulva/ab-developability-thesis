@@ -1,0 +1,30 @@
+source_pdb_dir: /mnt/data4T/ZhangXuanZhe/Test/all_structures/imgt_filtered_fixed_split
+abmpnn_splits_csv: /mnt/data4T/ZhangXuanZhe/AbMPNN/sabdab_splits.csv
+abalign_dir: /mnt/data4T_2/ZhangXuanZhe/ab_developability_thesis/tools/abalign/Abalign
+mmseqs_bin: /mnt/data4T/ZhangXuanZhe/mmseqs/bin/mmseqs
+vocab_file: /mnt/data4T/ZhangXuanZhe/Nano_MPNN/Nanompnn/checkpoints/vocab.txt
+output_dir: /mnt/data4T_2/ZhangXuanZhe/ab_developability_thesis/data/paired_hl_6cdr
+repo_results_dir: /mnt/data4T_2/ZhangXuanZhe/ab_developability_thesis/repo/results/phase1_data
+tmp_dir: /mnt/data4T_2/ZhangXuanZhe/ab_developability_thesis/tmp/step1_2_build
+
+allowed_ag_types:
+  - PROTEIN
+  - PEPTIDE
+min_fv_len_h: 70
+max_fv_len_h: 170
+min_fv_len_l: 70
+max_fv_len_l: 160
+max_missing_bb_frac_ab: 0.05
+max_ab_ag_ca_dist_angstrom: 15.0
+
+abalign_threads: 16
+mmseqs_threads: 16
+cdr6_min_seq_id: 0.90
+cdr6_cov: 0.80
+ag_min_seq_id: 0.40
+ag_cov: 0.80
+
+target_train_ratio: 0.80
+target_val_ratio: 0.10
+target_test_ratio: 0.10
+seed: 42

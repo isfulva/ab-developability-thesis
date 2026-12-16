@@ -1,0 +1,42 @@
+{
+  "source_pdb_dir": "/mnt/data4T/ZhangXuanZhe/Test/all_structures/imgt_filtered_fixed_split",
+  "output_dir": "/mnt/data4T_2/ZhangXuanZhe/ab_developability_thesis/data/paired_hl_6cdr",
+  "candidates_paired_hl_prot": 10835,
+  "abalign_annotated_h": 10780,
+  "abalign_annotated_l": 10723,
+  "qc_passed_before_dedup": 10662,
+  "exact_dedup_removed": 3425,
+  "final_kept_samples": 7237,
+  "total_dropped_including_dedup": 8194,
+  "drop_reason_counts": {
+    "abalign_h:not_annotated_h": 55,
+    "abalign_l:not_annotated_l": 88,
+    "atom_parse:ag_missing_in_atom": 18,
+    "atom_parse:h_missing_in_atom": 28,
+    "atom_parse:l_missing_in_atom": 6,
+    "exact_dedup:duplicate_of": 3425,
+    "fv_align_h:ambiguous_fv_match": 1,
+    "header_filter:h_equals_l_chain": 20,
+    "header_filter:missing_h_or_l_chain": 4441,
+    "header_filter:no_valid_ag_chain": 61,
+    "header_filter:non_protein_antigen": 22,
+    "qc_contact:ab_ag_no_contact": 29
+  },
+  "unique_antigen_sequences": 5939,
+  "num_ag_clusters": 1517,
+  "mean_cdr_lengths": {
+    "H1": 8.179,
+    "H2": 7.893,
+    "H3": 14.911,
+    "L1": 7.312,
+    "L2": 3.027,
+    "L3": 9.386
+  },
+  "min_ab_ag_ca_dist_p50": 4.554,
+  "min_ab_ag_ca_dist_p95": 5.684,
+  "split_sample_counts": {
+    "train": 5789,
+    "val": 724,
+    "test": 724
+  }
+}

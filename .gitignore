@@ -16,14 +16,14 @@
 *.npz
 *.npy
 
-# External / runtime directories
-data/
-runs/
-tools/
-tmp/
-tb/
-logs/
-wandb/
+# External / accidental root-level runtime directories
+/data/
+/runs/
+/tools/
+/tmp/
+/tb/
+/logs/
+/wandb/
 events.out.tfevents*
 
 # Python & OS
