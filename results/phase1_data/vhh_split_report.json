@@ -1,24 +1,24 @@
 {
-  "total_samples": 1509,
-  "num_ab_clusters": 887,
+  "total_samples": 1503,
+  "num_ab_clusters": 884,
   "eligible_post2024_test_clusters": 262,
-  "eligible_post2024_test_samples": 319,
+  "eligible_post2024_test_samples": 318,
   "max_ab_cluster_size": 194,
   "median_ab_cluster_size": 1.0,
-  "num_singleton_clusters": 697,
+  "num_singleton_clusters": 694,
   "split_sample_counts": {
-    "train": 1207,
+    "train": 1202,
     "val": 151,
-    "test": 151
+    "test": 150
   },
   "split_cluster_counts": {
-    "train": 668,
-    "val": 92,
-    "test": 127
+    "train": 656,
+    "val": 102,
+    "test": 126
   },
-  "post2024_strict_test_count": 151,
+  "post2024_strict_test_count": 150,
   "unseen_antigen_counts": {
-    "val": 56,
-    "test": 77
+    "val": 46,
+    "test": 70
   }
 }

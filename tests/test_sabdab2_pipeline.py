@@ -226,6 +226,14 @@ _atom_site.Cartn_z
         status, _ = classify_fv_gaps(bad_res, {"H1": [2, 7], "H2": [8, 9], "H3": [10, 11]})
         self.assertEqual(status, "cdr_large_gap")
 
+        # 1b. Verify intact-valid chain with CA-CA > 4.5 A jump -> broken_peptide_bond
+        broken_res = [{"seq_id": i + 1, "mon_id": "ALA", "aa": "A", "coords": np.zeros((4, 3), np.float32), "valid": True} for i in range(12)]
+        for i in range(6, 12):
+            broken_res[i]["coords"] = np.full((4, 3), 10.0, np.float32)
+        broken_status, broken_info = classify_fv_gaps(broken_res, {"H1": [2, 5], "H2": [7, 9], "H3": [10, 11]})
+        self.assertEqual(broken_status, "broken_peptide_bond")
+        self.assertEqual(broken_info["pos"], 5)
+
         # 2. Verify extreme N/C FR1/FR4 missing overhang (outside CDRs) -> intact (no PDBFixer)
         term_res = [{"seq_id": i + 1, "mon_id": "ALA", "aa": "A", "coords": np.zeros((4, 3), np.float32), "valid": True} for i in range(14)]
         for i in (0, 13):

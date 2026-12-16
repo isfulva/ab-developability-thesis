@@ -30,7 +30,7 @@ def classify_fv_gaps(
     max_cdr_consecutive_missing: int = 2,
     max_fv_missing_frac: float = 0.15,
 ) -> tuple[str, dict]:
-    """Classify an Fv domain as intact, repairable, cdr_large_gap, or excess_missing."""
+    """Classify an Fv domain as intact, repairable, cdr_large_gap, excess_missing, or broken_peptide_bond."""
     n = len(fv_residues)
     valid_flags = [bool(r["valid"]) for r in fv_residues]
     valid_indices = [i for i, v in enumerate(valid_flags) if v]
@@ -57,6 +57,16 @@ def classify_fv_gaps(
 
     if missing_frac > max_fv_missing_frac:
         return "excess_missing", {"missing_count": missing_count, "missing_frac": missing_frac}
+
+    for idx in range(first_valid, last_valid):
+        if valid_flags[idx] and valid_flags[idx + 1]:
+            ca_dist = float(np.linalg.norm(fv_residues[idx]["coords"][1] - fv_residues[idx + 1]["coords"][1]))
+            if not np.isfinite(ca_dist) or ca_dist > 4.5:
+                return "broken_peptide_bond", {
+                    "missing_count": missing_count,
+                    "pos": idx,
+                    "ca_dist": round(ca_dist, 3) if np.isfinite(ca_dist) else None,
+                }
 
     internal_missing = sum(1 for i in range(first_valid, last_valid + 1) if not valid_flags[i])
     terminal_missing = missing_count - internal_missing
@@ -216,7 +226,7 @@ def repair_fv_with_pdbfixer_relax(
             300 * unit.kelvin, 1.0 / unit.picosecond, 0.002 * unit.picoseconds
         )
         platform = openmm.Platform.getPlatformByName("CPU")
-        simulation = app.Simulation(fixer.topology, system, integrator, platform)
+        simulation = app.Simulation(fixer.topology, system, integrator, platform, {"Threads": "1"})
         simulation.context.setPositions(fixer.positions)
         simulation.minimizeEnergy(maxIterations=max_iterations)
 
@@ -230,6 +240,13 @@ def repair_fv_with_pdbfixer_relax(
         repaired_lists: list[list[dict]] = []
         for chain_obj, (_, _, orig_res, first_v, last_v, core_res, needs_repair) in zip(chains_out, trimmed_meta):
             if not needs_repair:
+                for i in range(len(core_res) - 1):
+                    if core_res[i]["valid"] and core_res[i + 1]["valid"]:
+                        ca_dist = float(
+                            np.linalg.norm(core_res[i]["coords"][1] - core_res[i + 1]["coords"][1])
+                        )
+                        if not np.isfinite(ca_dist) or ca_dist > 4.5:
+                            return None, None, f"broken_peptide_bond_ca:{ca_dist:.2f}"
                 repaired_lists.append([dict(r) for r in orig_res])
                 continue
 

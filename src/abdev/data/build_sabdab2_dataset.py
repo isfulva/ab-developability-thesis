@@ -644,7 +644,7 @@ def build_sabdab2_datasets(cfg: dict) -> dict:
                 "H3": ha["cdr_positions"]["CDR3"],
             }
             h_gap_status, h_gap_info = classify_fv_gaps(h_fv_res, h_cdr_pos, max_cdr_gap, max_miss_frac)
-            if h_gap_status in ("cdr_large_gap", "excess_missing"):
+            if h_gap_status in ("cdr_large_gap", "excess_missing", "broken_peptide_bond"):
                 _drop("qc_fv_gaps", f"h_{h_gap_status}:{h_gap_info}")
                 continue
 
@@ -669,7 +669,7 @@ def build_sabdab2_datasets(cfg: dict) -> dict:
                     "L3": la["cdr_positions"]["CDR3"],
                 }
                 l_gap_status, l_gap_info = classify_fv_gaps(l_fv_res, l_cdr_pos, max_cdr_gap, max_miss_frac)
-                if l_gap_status in ("cdr_large_gap", "excess_missing"):
+                if l_gap_status in ("cdr_large_gap", "excess_missing", "broken_peptide_bond"):
                     _drop("qc_fv_gaps", f"l_{l_gap_status}:{l_gap_info}")
                     continue
 
