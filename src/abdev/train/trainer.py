@@ -324,12 +324,15 @@ def train_phase1(
     if not param_groups:
         raise RuntimeError("No trainable parameters selected in FiLMProteinMPNN")
 
+    grad_accum_steps = max(1, int(cfg.get("grad_accum_steps", 1)))
+    num_train_batches = max(1, len(train_loader))
+    optim_steps_per_epoch = max(1, math.ceil(num_train_batches / grad_accum_steps))
+
     optimizer = AdamW(param_groups, betas=(0.9, 0.98), eps=1e-8)
-    steps_per_epoch = max(1, len(train_loader))
     scheduler = _build_warmup_cosine_scheduler(
         optimizer,
-        warmup_steps=warmup_epochs * steps_per_epoch,
-        total_steps=epochs * steps_per_epoch,
+        warmup_steps=warmup_epochs * optim_steps_per_epoch,
+        total_steps=epochs * optim_steps_per_epoch,
     )
 
     git_sha, git_dirty = get_git_provenance(repo_dir)
@@ -372,21 +375,26 @@ def train_phase1(
         train_tok_sum = 0
         num_batches = 0
 
-        for raw_batch in train_loader:
+        optimizer.zero_grad(set_to_none=True)
+        for b_idx, raw_batch in enumerate(train_loader):
             batch = _move_batch_to_device(raw_batch, device)
-            optimizer.zero_grad(set_to_none=True)
+            window_start = (b_idx // grad_accum_steps) * grad_accum_steps
+            window_size = min(grad_accum_steps, num_train_batches - window_start)
 
             randn = torch.randn(batch["mask"].shape, device=device, dtype=torch.float32)
             log_probs = _forward_model(model, batch, randn=randn, decoding_mode=decoding_mode)
             loss = compute_per_complex_cdr_nll(
                 log_probs, batch["seq_labels"], batch["design_mask"], label_smoothing=label_smoothing
             )
-            loss.backward()
-            torch.nn.utils.clip_grad_norm_(
-                [p for g in param_groups for p in g["params"]], grad_clip
-            )
-            optimizer.step()
-            scheduler.step()
+            (loss / float(window_size)).backward()
+
+            if (b_idx + 1) % grad_accum_steps == 0 or (b_idx + 1) == num_train_batches:
+                torch.nn.utils.clip_grad_norm_(
+                    [p for g in param_groups for p in g["params"]], grad_clip
+                )
+                optimizer.step()
+                scheduler.step()
+                optimizer.zero_grad(set_to_none=True)
 
             with torch.no_grad():
                 dm = batch["design_mask"] > 0.5

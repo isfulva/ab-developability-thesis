@@ -24,7 +24,9 @@ film_layers: []
 freeze_mpnn: false
 decoding_mode: random
 
-batch_size: 16
+batch_size: 8
+grad_accum_steps: 2
+eval_batch_size: 16
 num_workers: 0
 epochs: 60
 warmup_epochs: 3

@@ -27,7 +27,7 @@ from abdev.models.protein_mpnn import (
     build_decoding_order,
     cat_neighbors_nodes,
 )
-from abdev.train.trainer import compute_per_complex_cdr_nll
+from abdev.train.trainer import compute_per_complex_cdr_nll, train_phase1
 
 VANILLA_CKPT = "/mnt/data4T/ZhangXuanZhe/Nano_MPNN/Nanompnn/checkpoints/vanilla_model_weights/v_48_020.pt"
 ABMPNN_CKPT = "/mnt/data4T/ZhangXuanZhe/AbMPNN/abmpnn.pt"
@@ -326,6 +326,37 @@ class TestPhase1Models(unittest.TestCase):
             a, b = ds_lazy[i], ds_pre[i]
             for key in ("coords", "mask", "chain_labels", "chain_encoding", "residue_idx", "seq_labels", "cdr_region_id", "cdr_mask", "interface_cdr_mask", "bert_features"):
                 self.assertTrue(torch.equal(a[key], b[key]), msg=f"Mismatch on {key} idx={i}")
+
+
+    def test_8_trainer_grad_accum_steps(self) -> None:
+        device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        ds_tr = AntibodyComplexDataset(PAIRED_DIR, split="train", crop_radius=25.0, max_ag_residues=512, max_samples=10, preload=True)
+        ds_va = AntibodyComplexDataset(PAIRED_DIR, split="val", crop_radius=25.0, max_ag_residues=512, max_samples=4, preload=True)
+        tr_dl = DataLoader(ds_tr, batch_size=4, shuffle=False, collate_fn=collate_complex_batch)
+        va_dl = DataLoader(ds_va, batch_size=4, shuffle=False, collate_fn=collate_complex_batch)
+
+        model = FiLMProteinMPNN(k_neighbors=48, dropout=0.1, augment_eps=0.1, film_layers=(), freeze_mpnn=False)
+        model.load_pretrained_mpnn(VANILLA_CKPT)
+        model.to(device)
+
+        cfg = {
+            "exp_name": "test_grad_accum",
+            "epochs": 2,
+            "warmup_epochs": 1,
+            "early_stopping_patience": 5,
+            "grad_accum_steps": 2,
+            "film_lr": 1e-3,
+            "mpnn_lr": 1e-4,
+            "weight_decay": 1e-2,
+            "val_seeds": 1,
+            "seed": 42,
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            out_dir = Path(tmp) / "run_accum"
+            summary = train_phase1(model, tr_dl, va_dl, out_dir, cfg, device=device, repo_dir=Path(__file__).resolve().parent.parent)
+            for fname in ("best.pt", "last.pt", "train_log.csv", "train_summary.json", "run_meta.json"):
+                self.assertTrue((out_dir / fname).exists(), msg=f"Missing {fname}")
+            self.assertEqual(summary["epochs_completed"], 2)
 
 
 if __name__ == "__main__":

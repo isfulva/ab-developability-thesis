@@ -186,7 +186,8 @@ def main() -> None:
             dataset_cache[ds_key] = (tr_ds, va_ds)
         train_ds, val_ds = dataset_cache[ds_key]
 
-        batch_size = int(cfg.get("batch_size", 16))
+        batch_size = int(cfg.get("batch_size", 8))
+        eval_batch_size = int(cfg.get("eval_batch_size", 16))
         num_workers = int(cfg.get("num_workers", 0))
         train_loader = DataLoader(
             train_ds,
@@ -198,7 +199,7 @@ def main() -> None:
         )
         val_loader = DataLoader(
             val_ds,
-            batch_size=batch_size,
+            batch_size=eval_batch_size,
             shuffle=False,
             num_workers=num_workers,
             pin_memory=True,
@@ -263,7 +264,7 @@ def main() -> None:
                 decoding_mode=dec_mode,
                 crop_radius=float(cfg.get("crop_radius", 25.0)),
                 max_ag_residues=int(cfg.get("max_ag_residues", 512)),
-                batch_size=batch_size,
+                batch_size=eval_batch_size,
                 num_seeds=3,
                 base_seed=int(cfg.get("seed", 42)),
                 run_full_length_check=False,
