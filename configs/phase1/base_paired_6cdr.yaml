@@ -10,6 +10,7 @@ pretrained_ckpt: /mnt/data4T/ZhangXuanZhe/Nano_MPNN/Nanompnn/checkpoints/vanilla
 crop_radius: 25.0
 max_ag_residues: 512
 drop_antigen: false
+preload: true
 
 hidden_dim: 128
 num_encoder_layers: 3
@@ -24,7 +25,7 @@ freeze_mpnn: false
 decoding_mode: random
 
 batch_size: 16
-num_workers: 2
+num_workers: 0
 epochs: 60
 warmup_epochs: 3
 early_stopping_patience: 12

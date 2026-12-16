@@ -94,6 +94,7 @@ class AntibodyComplexDataset(Dataset):
         interface_cutoff: float = 8.0,
         antiberty_caches: dict[tuple[str, str], dict] | None = None,
         max_samples: int | None = None,
+        preload: bool = False,
     ) -> None:
         super().__init__()
         self.data_dirs = (
@@ -107,6 +108,7 @@ class AntibodyComplexDataset(Dataset):
         self.drop_antigen = bool(drop_antigen)
         self.interface_cutoff = float(interface_cutoff)
         self.antiberty_caches = antiberty_caches
+        self.preload = bool(preload)
 
         self.entries: list[dict] = []
         for root in self.data_dirs:
@@ -131,10 +133,14 @@ class AntibodyComplexDataset(Dataset):
         if max_samples is not None:
             self.entries = self.entries[:int(max_samples)]
 
+        self._preloaded: list[dict] | None = None
+        if self.preload:
+            self._preloaded = [self._load_cropped_item(i) for i in range(len(self.entries))]
+
     def __len__(self) -> int:
         return len(self.entries)
 
-    def __getitem__(self, idx: int) -> dict:
+    def _load_cropped_item(self, idx: int) -> dict:
         meta = self.entries[idx]
         d = torch.load(meta["pt_path"], map_location="cpu", weights_only=False)
 
@@ -168,28 +174,6 @@ class AntibodyComplexDataset(Dataset):
         )
 
         # Preserve exact residue_idx and chain_encoding values after spatial cropping
-        kept_coords = coords[keep_idx]
-        kept_mask = mask[keep_idx]
-        kept_clabels = chain_labels[keep_idx]
-        kept_cenc = chain_encoding[keep_idx]
-        kept_ridx = residue_idx[keep_idx]
-        kept_seq = seq_labels[keep_idx]
-        kept_cdr_rid = cdr_region_id[keep_idx]
-        kept_cdr_mask = cdr_mask[keep_idx]
-        kept_iface_mask = full_iface_mask[keep_idx]
-
-        bert_features = None
-        if self.antiberty_caches is not None:
-            cache_entry = self.antiberty_caches.get((modality, sample_id))
-            if cache_entry is not None:
-                bert_dim = int(cache_entry["h"].shape[-1])
-                bert_features = torch.zeros((len(keep_idx), bert_dim), dtype=torch.float32)
-                lh = int(cache_entry["h"].shape[0])
-                bert_features[:lh] = cache_entry["h"].float()
-                if has_light and cache_entry.get("l") is not None:
-                    ll = int(cache_entry["l"].shape[0])
-                    bert_features[lh:lh + ll] = cache_entry["l"].float()
-
         return {
             "sample_id": sample_id,
             "pdb_id": str(d["pdb_id"]),
@@ -200,17 +184,35 @@ class AntibodyComplexDataset(Dataset):
             "is_post2024_strict": bool(d["is_post2024_strict"]),
             "h_masked_seq": str(d["h_masked_seq"]),
             "l_masked_seq": str(d["l_masked_seq"]),
-            "coords": kept_coords,
-            "mask": kept_mask,
-            "chain_labels": kept_clabels,
-            "chain_encoding": kept_cenc,
-            "residue_idx": kept_ridx,
-            "seq_labels": kept_seq,
-            "cdr_region_id": kept_cdr_rid,
-            "cdr_mask": kept_cdr_mask,
-            "interface_cdr_mask": kept_iface_mask,
-            "bert_features": bert_features,
+            "coords": coords[keep_idx],
+            "mask": mask[keep_idx],
+            "chain_labels": chain_labels[keep_idx],
+            "chain_encoding": chain_encoding[keep_idx],
+            "residue_idx": residue_idx[keep_idx],
+            "seq_labels": seq_labels[keep_idx],
+            "cdr_region_id": cdr_region_id[keep_idx],
+            "cdr_mask": cdr_mask[keep_idx],
+            "interface_cdr_mask": full_iface_mask[keep_idx],
         }
+
+    def _attach_bert_features(self, item: dict) -> dict:
+        bert_features = None
+        if self.antiberty_caches is not None:
+            cache_entry = self.antiberty_caches.get((item["modality"], item["sample_id"]))
+            if cache_entry is not None:
+                bert_dim = int(cache_entry["h"].shape[-1])
+                bert_features = torch.zeros((item["coords"].shape[0], bert_dim), dtype=torch.float32)
+                lh = int(cache_entry["h"].shape[0])
+                bert_features[:lh] = cache_entry["h"].float()
+                if item["has_light_chain"] and cache_entry.get("l") is not None:
+                    ll = int(cache_entry["l"].shape[0])
+                    bert_features[lh:lh + ll] = cache_entry["l"].float()
+        item["bert_features"] = bert_features
+        return item
+
+    def __getitem__(self, idx: int) -> dict:
+        base = dict(self._preloaded[idx]) if self._preloaded is not None else self._load_cropped_item(idx)
+        return self._attach_bert_features(base)
 
 
 def collate_complex_batch(batch: list[dict]) -> dict:

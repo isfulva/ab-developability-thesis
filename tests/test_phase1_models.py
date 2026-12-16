@@ -15,6 +15,7 @@ from abdev.data.dataset import (
     collate_complex_batch,
     compute_interface_cdr_mask,
     crop_antigen_indices,
+    load_antiberty_caches,
 )
 from abdev.eval.metrics import load_model_for_eval
 from abdev.models.antiberty_encoder import RawAntiBERTyEncoder
@@ -308,6 +309,23 @@ class TestPhase1Models(unittest.TestCase):
             )
             reloaded, _ = load_model_for_eval("film_mpnn", ckpt_p, device)
             self.assertEqual(tuple(reloaded.film_layers), ("enc0", "enc1", "enc2"))
+
+
+    def test_7_preload_exact_match(self) -> None:
+        caches = load_antiberty_caches(PAIRED_DIR)
+        ds_lazy = AntibodyComplexDataset(
+            PAIRED_DIR, split="val", crop_radius=25.0, max_ag_residues=512,
+            antiberty_caches=caches, max_samples=6, preload=False,
+        )
+        ds_pre = AntibodyComplexDataset(
+            PAIRED_DIR, split="val", crop_radius=25.0, max_ag_residues=512,
+            antiberty_caches=caches, max_samples=6, preload=True,
+        )
+        self.assertEqual(len(ds_lazy), len(ds_pre))
+        for i in range(len(ds_lazy)):
+            a, b = ds_lazy[i], ds_pre[i]
+            for key in ("coords", "mask", "chain_labels", "chain_encoding", "residue_idx", "seq_labels", "cdr_region_id", "cdr_mask", "interface_cdr_mask", "bert_features"):
+                self.assertTrue(torch.equal(a[key], b[key]), msg=f"Mismatch on {key} idx={i}")
 
 
 if __name__ == "__main__":

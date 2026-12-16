@@ -58,6 +58,7 @@ def main() -> None:
         drop_antigen=bool(cfg.get("drop_antigen", False)),
         antiberty_caches=cache_map,
         max_samples=cfg.get("max_train_samples"),
+        preload=bool(cfg.get("preload", False)),
     )
     val_ds = AntibodyComplexDataset(
         data_dirs=data_dirs,
@@ -67,6 +68,7 @@ def main() -> None:
         drop_antigen=False,
         antiberty_caches=cache_map,
         max_samples=cfg.get("max_val_samples"),
+        preload=bool(cfg.get("preload", False)),
     )
 
     batch_size = int(cfg.get("batch_size", 16))
