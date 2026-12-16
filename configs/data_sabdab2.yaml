@@ -1,0 +1,51 @@
+sabdab_all_summary_url: https://sabdab.opig.stats.ox.ac.uk/api/download/all-summary
+sabdab_sdh_summary_url: https://sabdab.opig.stats.ox.ac.uk/api/download/all-sd-h-summary
+rcsb_cif_url_template: https://files.rcsb.org/download/{pdb_id}.cif.gz
+
+raw_dir: /mnt/data4T_2/ZhangXuanZhe/ab_developability_thesis/data/raw_sabdab2
+paired_output_dir: /mnt/data4T_2/ZhangXuanZhe/ab_developability_thesis/data/paired_hl_6cdr
+vhh_output_dir: /mnt/data4T_2/ZhangXuanZhe/ab_developability_thesis/data/vhh_3cdr
+repo_results_dir: /mnt/data4T_2/ZhangXuanZhe/ab_developability_thesis/repo/results/phase1_data
+tmp_dir: /mnt/data4T_2/ZhangXuanZhe/ab_developability_thesis/tmp/step1_2_v2_build
+
+abmpnn_splits_csv: /mnt/data4T/ZhangXuanZhe/AbMPNN/sabdab_splits.csv
+abalign_dir: /mnt/data4T_2/ZhangXuanZhe/ab_developability_thesis/tools/abalign/Abalign
+mmseqs_bin: /mnt/data4T/ZhangXuanZhe/mmseqs/bin/mmseqs
+vocab_file: /mnt/data4T/ZhangXuanZhe/Nano_MPNN/Nanompnn/checkpoints/vocab.txt
+
+max_resolution: 5.0
+allowed_ag_types:
+  - PROTEIN
+  - PEPTIDE
+disallowed_ag_types:
+  - NUCLEIC-ACID
+  - NUCLEIC
+  - DNA
+  - RNA
+  - HAPTEN
+
+min_fv_len_h: 70
+max_fv_len_h: 170
+min_fv_len_l: 70
+max_fv_len_l: 160
+max_cdr_consecutive_missing: 2
+max_fv_missing_frac_for_repair: 0.15
+max_ab_ag_ca_dist_angstrom: 15.0
+
+download_workers: 24
+parse_workers: 16
+relax_workers: 16
+relax_timeout_sec: 60
+abalign_threads: 16
+mmseqs_threads: 16
+
+cdr_min_seq_id: 0.90
+cdr_cov: 0.80
+ag_min_seq_id: 0.40
+ag_cov: 0.80
+
+post2024_cutoff: "2024/01/01"
+target_train_ratio: 0.80
+target_val_ratio: 0.10
+target_test_ratio: 0.10
+seed: 42

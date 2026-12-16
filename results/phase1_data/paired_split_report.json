@@ -1,0 +1,24 @@
+{
+  "total_samples": 6466,
+  "num_ab_clusters": 3557,
+  "eligible_post2024_test_clusters": 1018,
+  "eligible_post2024_test_samples": 1404,
+  "max_ab_cluster_size": 308,
+  "median_ab_cluster_size": 1.0,
+  "num_singleton_clusters": 2532,
+  "split_sample_counts": {
+    "train": 5169,
+    "val": 647,
+    "test": 650
+  },
+  "split_cluster_counts": {
+    "train": 2889,
+    "val": 201,
+    "test": 467
+  },
+  "post2024_strict_test_count": 650,
+  "unseen_antigen_counts": {
+    "val": 51,
+    "test": 90
+  }
+}

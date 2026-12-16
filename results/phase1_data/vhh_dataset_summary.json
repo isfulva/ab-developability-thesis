@@ -1,0 +1,43 @@
+{
+  "modality": "vhh",
+  "output_dir": "/mnt/data4T_2/ZhangXuanZhe/ab_developability_thesis/data/vhh_3cdr",
+  "abalign_annotated_h": 3621,
+  "abalign_annotated_l": 0,
+  "qc_passed_before_dedup": 3353,
+  "exact_dedup_removed": 1844,
+  "final_kept_samples": 1509,
+  "locally_repaired_count": 88,
+  "terminal_masked_fv_count": 641,
+  "scfv_count": 0,
+  "total_dropped_including_dedup": 3109,
+  "drop_reason_counts": {
+    "abalign_h:not_annotated_h": 29,
+    "exact_dedup:duplicate_of": 1844,
+    "fv_align_h:ambiguous_fv_match": 2,
+    "local_repair:broken_peptide_bond_ca": 2,
+    "local_repair:excessive_ca_drift": 13,
+    "mmcif_resolve_vhh:ag_chain_not_found_in_cif": 5,
+    "qc_contact:ab_ag_no_contact": 53,
+    "qc_fv_gaps:h_cdr_large_gap": 136,
+    "qc_fv_gaps:h_excess_missing": 59,
+    "qc_length:h_fv_len_out_of_range": 3,
+    "summary_vhh:antigen_type_filtered": 622,
+    "summary_vhh:missing_antigen_chain": 272,
+    "summary_vhh:nmr_excluded": 9,
+    "summary_vhh:resolution_out_of_range": 60
+  },
+  "unique_antigen_sequences": 1132,
+  "num_ag_clusters": 505,
+  "mean_cdr_lengths": {
+    "H1": 8.038,
+    "H2": 7.699,
+    "H3": 16.087
+  },
+  "min_ab_ag_ca_dist_p50": 4.554,
+  "min_ab_ag_ca_dist_p95": 5.684,
+  "split_sample_counts": {
+    "train": 1207,
+    "val": 151,
+    "test": 151
+  }
+}

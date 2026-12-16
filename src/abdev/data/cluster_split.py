@@ -1,4 +1,4 @@
-"""Exact deduplication, MMseqs2 sequence clustering, and benchmark-aligned splitting."""
+"""Exact deduplication, MMseqs2 sequence clustering, and zero-leakage post-2024 splitting."""
 
 from __future__ import annotations
 
@@ -10,45 +10,37 @@ from pathlib import Path
 
 import numpy as np
 
-_SPLIT_PRIORITY = {"test": 0, "valid": 1, "train": 2, "none": 3}
 
-
-def load_abmpnn_splits(csv_path: Path | str) -> dict[tuple[str, str], str]:
-    """Load AbMPNN SAbDab official splits keyed by (pdbid_lower, fabid)."""
-    mapping: dict[tuple[str, str], str] = {}
+def load_abmpnn_pdbids(csv_path: Path | str) -> set[str]:
+    """Load all lowercase 4-char PDB IDs referenced by AbMPNN sabdab_splits.csv."""
+    pdbids: set[str] = set()
     with open(csv_path, "r", encoding="utf-8") as fh:
-        reader = csv.DictReader(fh)
-        for row in reader:
-            pdbid = row["pdbid"].strip().lower()
-            fabid = row["fabid"].strip()
-            split = row["split"].strip().lower()
-            if split in ("train", "valid", "test"):
-                mapping[(pdbid, fabid)] = split
-    return mapping
+        for row in csv.DictReader(fh):
+            pid = (row.get("pdbid") or "").strip().lower()
+            if pid:
+                pdbids.add(pid)
+    return pdbids
 
 
-def deduplicate_exact(
-    records: list[dict],
-    abmpnn_map: dict[tuple[str, str], str],
-) -> tuple[list[dict], list[dict]]:
-    """Deduplicate identical (H_Fv, L_Fv, sorted AG) complexes deterministically."""
+def deduplicate_exact(records: list[dict]) -> tuple[list[dict], list[dict]]:
+    """Deduplicate identical (H_Fv, L_Fv, sorted AG) complexes, preserving all mutants."""
     groups: dict[str, list[dict]] = defaultdict(list)
     for rec in records:
-        abmpnn_sp = abmpnn_map.get((rec["pdb_id"].lower(), rec["fab_id"]), "none")
-        enriched = dict(rec)
-        enriched["abmpnn_split"] = abmpnn_sp
-        ag_key = "/".join(sorted(enriched["ag_seqs"]))
-        raw_key = f"{enriched['h_seq']}|{enriched['l_seq']}|{ag_key}"
+        ag_key = "/".join(sorted(rec["ag_seqs"]))
+        raw_key = f"{rec['h_seq']}|{rec['l_seq']}|{ag_key}"
         digest = hashlib.sha256(raw_key.encode("utf-8")).hexdigest()
-        groups[digest].append(enriched)
+        groups[digest].append(rec)
 
     kept: list[dict] = []
     removed: list[dict] = []
 
-    def _rank_key(item: dict) -> tuple[int, float, str]:
-        prio = _SPLIT_PRIORITY.get(item["abmpnn_split"], 3)
-        valid_frac = float(item.get("valid_bb_frac", 0.0))
-        return (prio, -valid_frac, item["sample_id"])
+    def _rank_key(item: dict) -> tuple[float, int, float, str]:
+        return (
+            float(item.get("resolution", 99.0)),
+            1 if item.get("is_locally_repaired", False) else 0,
+            -float(item.get("valid_bb_frac", 0.0)),
+            item["sample_id"],
+        )
 
     for digest in sorted(groups.keys()):
         members = sorted(groups[digest], key=_rank_key)
@@ -130,103 +122,102 @@ def _validate_splits(
     records: list[dict],
     split_map: dict[str, str],
     ab_cluster_map: dict[str, int],
+    abmpnn_pdbids: set[str],
+    post2024_cutoff: str,
 ) -> None:
-    """Assert zero cluster leakage, zero exact Ab leakage, and AbMPNN alignment."""
+    """Assert zero cluster leakage, zero exact Ab leakage, and strict post-2024 test purity."""
     split_clusters: dict[str, set[int]] = defaultdict(set)
-    split_fv_pairs: dict[str, set[tuple[str, str]]] = defaultdict(set)
+    split_ab_seqs: dict[str, set[tuple[str, str]]] = defaultdict(set)
 
     for rec in records:
         sid = rec["sample_id"]
         sp = split_map[sid]
         cid = ab_cluster_map[sid]
         split_clusters[sp].add(cid)
-        split_fv_pairs[sp].add((rec["h_seq"], rec["l_seq"]))
+        split_ab_seqs[sp].add((rec["h_seq"], rec["l_seq"]))
 
-        abmpnn_sp = rec["abmpnn_split"]
-        if abmpnn_sp == "test" and sp != "test":
-            raise AssertionError(f"AbMPNN test sample {sid} placed in {sp}")
-        if abmpnn_sp == "train" and sp == "val":
-            raise AssertionError(f"AbMPNN train sample {sid} leaked into val")
+        if sp == "test":
+            pdate = rec.get("pdb_date", "")
+            if not pdate or pdate < post2024_cutoff:
+                raise AssertionError(
+                    f"Pre-cutoff sample {sid} (date={pdate}) placed in test"
+                )
+            if rec["pdb_id"].lower() in abmpnn_pdbids:
+                raise AssertionError(
+                    f"AbMPNN PDB {rec['pdb_id']} ({sid}) placed in test"
+                )
 
-    pairs = [("train", "val"), ("train", "test"), ("val", "test")]
-    for a, b in pairs:
+    for a, b in (("train", "val"), ("train", "test"), ("val", "test")):
         c_overlap = split_clusters[a] & split_clusters[b]
         if c_overlap:
             raise AssertionError(f"Cluster overlap between {a} and {b}: {len(c_overlap)}")
-        s_overlap = split_fv_pairs[a] & split_fv_pairs[b]
+        s_overlap = split_ab_seqs[a] & split_ab_seqs[b]
         if s_overlap:
-            raise AssertionError(f"Exact (H,L) sequence overlap between {a} and {b}: {len(s_overlap)}")
+            raise AssertionError(f"Exact antibody sequence overlap between {a} and {b}: {len(s_overlap)}")
 
 
-def assign_benchmark_aligned_splits(
+def assign_post2024_cluster_splits(
     records: list[dict],
     ab_cluster_map: dict[str, int],
-    abmpnn_map: dict[tuple[str, str], str],
+    abmpnn_pdbids: set[str],
+    post2024_cutoff: str = "2024/01/01",
     target_ratios: tuple[float, float, float] = (0.80, 0.10, 0.10),
     seed: int = 42,
 ) -> tuple[dict[str, str], dict]:
-    """Assign cluster-disjoint train/val/test splits aligned with AbMPNN."""
+    """Assign cluster-disjoint 80/10/10 splits with pure post-2024 zero-leakage test set."""
     clusters: dict[int, list[dict]] = defaultdict(list)
     for rec in records:
-        if "abmpnn_split" not in rec:
-            rec["abmpnn_split"] = abmpnn_map.get((rec["pdb_id"].lower(), rec["fab_id"]), "none")
-        cid = ab_cluster_map[rec["sample_id"]]
-        clusters[cid].append(rec)
+        clusters[ab_cluster_map[rec["sample_id"]]].append(rec)
 
-    cluster_split: dict[int, str] = {}
-    cluster_has_abmpnn_train: dict[int, bool] = {}
-    unpinned_cids: list[int] = []
-    mixed_test_train_cids: list[int] = []
-
+    eligible_test_cids: list[int] = []
+    other_cids: list[int] = []
     for cid in sorted(clusters.keys()):
         members = clusters[cid]
-        abmpnn_set = {m["abmpnn_split"] for m in members}
-        has_test = "test" in abmpnn_set
-        has_valid = "valid" in abmpnn_set
-        has_train = "train" in abmpnn_set
-        cluster_has_abmpnn_train[cid] = has_train
-
-        if has_test:
-            cluster_split[cid] = "test"
-            if has_train:
-                mixed_test_train_cids.append(cid)
-        elif has_valid and not has_train:
-            cluster_split[cid] = "val"
-        elif has_train:
-            cluster_split[cid] = "train"
+        all_post = all(
+            bool(m.get("pdb_date"))
+            and m["pdb_date"] >= post2024_cutoff
+            and m["pdb_id"].lower() not in abmpnn_pdbids
+            for m in members
+        )
+        if all_post:
+            eligible_test_cids.append(cid)
         else:
-            unpinned_cids.append(cid)
-
-    split_counts = Counter()
-    for cid, sp in cluster_split.items():
-        split_counts[sp] += len(clusters[cid])
+            other_cids.append(cid)
 
     total_n = len(records)
     target_test = int(round(total_n * target_ratios[2]))
     target_val = int(round(total_n * target_ratios[1]))
 
     rng = np.random.RandomState(seed)
-    shuffled_unpinned = list(unpinned_cids)
-    rng.shuffle(shuffled_unpinned)
+    shuffled_test_pool = list(eligible_test_cids)
+    rng.shuffle(shuffled_test_pool)
 
-    for cid in shuffled_unpinned:
+    cluster_split: dict[int, str] = {}
+    split_counts = Counter()
+    remaining_for_train_val: list[int] = []
+
+    for cid in shuffled_test_pool:
         sz = len(clusters[cid])
         if split_counts["test"] < target_test:
-            sp = "test"
-        elif split_counts["val"] < target_val:
+            cluster_split[cid] = "test"
+            split_counts["test"] += sz
+        else:
+            remaining_for_train_val.append(cid)
+
+    remaining_pool = sorted(other_cids + remaining_for_train_val)
+    rng.shuffle(remaining_pool)
+
+    for cid in remaining_pool:
+        sz = len(clusters[cid])
+        if split_counts["val"] < target_val:
             sp = "val"
         else:
             sp = "train"
         cluster_split[cid] = sp
         split_counts[sp] += sz
 
-    split_map: dict[str, str] = {}
-    for rec in records:
-        sid = rec["sample_id"]
-        cid = ab_cluster_map[sid]
-        split_map[sid] = cluster_split[cid]
-
-    _validate_splits(records, split_map, ab_cluster_map)
+    split_map = {rec["sample_id"]: cluster_split[ab_cluster_map[rec["sample_id"]]] for rec in records}
+    _validate_splits(records, split_map, ab_cluster_map, abmpnn_pdbids, post2024_cutoff)
 
     train_ag_clusters = {
         ag_cid
@@ -237,39 +228,29 @@ def assign_benchmark_aligned_splits(
 
     for rec in records:
         sid = rec["sample_id"]
-        cid = ab_cluster_map[sid]
         sp = split_map[sid]
         rec["split"] = sp
-        rec["ab_cluster_id"] = cid
+        rec["ab_cluster_id"] = ab_cluster_map[sid]
         rec["is_unseen_antigen"] = all(
             ag_cid not in train_ag_clusters for ag_cid in rec["ag_cluster_ids"]
         )
-        rec["is_abmpnn_official_test"] = rec["abmpnn_split"] == "test"
-        rec["is_abmpnn_clean_test"] = (sp == "test") and (
-            not cluster_has_abmpnn_train.get(cid, False)
-        )
+        rec["is_post2024_strict"] = sp == "test"
 
     cluster_sizes = [len(v) for v in clusters.values()]
     split_cluster_counts = Counter(cluster_split.values())
-    unseen_ag_counts = Counter(
-        rec["split"] for rec in records if rec["is_unseen_antigen"]
-    )
-    abmpnn_by_split: dict[str, Counter[str]] = defaultdict(Counter)
-    for rec in records:
-        abmpnn_by_split[rec["split"]][rec["abmpnn_split"]] += 1
+    unseen_ag_counts = Counter(rec["split"] for rec in records if rec["is_unseen_antigen"])
 
     report = {
         "total_samples": total_n,
         "num_ab_clusters": len(clusters),
+        "eligible_post2024_test_clusters": len(eligible_test_cids),
+        "eligible_post2024_test_samples": sum(len(clusters[c]) for c in eligible_test_cids),
         "max_ab_cluster_size": max(cluster_sizes) if cluster_sizes else 0,
         "median_ab_cluster_size": float(np.median(cluster_sizes)) if cluster_sizes else 0.0,
         "num_singleton_clusters": sum(1 for s in cluster_sizes if s == 1),
-        "mixed_abmpnn_test_train_clusters": len(mixed_test_train_cids),
         "split_sample_counts": {sp: int(split_counts[sp]) for sp in ("train", "val", "test")},
         "split_cluster_counts": {sp: int(split_cluster_counts[sp]) for sp in ("train", "val", "test")},
-        "abmpnn_official_test_count": sum(1 for r in records if r["is_abmpnn_official_test"]),
-        "abmpnn_clean_test_count": sum(1 for r in records if r["is_abmpnn_clean_test"]),
+        "post2024_strict_test_count": int(split_counts["test"]),
         "unseen_antigen_counts": {sp: int(unseen_ag_counts[sp]) for sp in ("val", "test")},
-        "abmpnn_split_breakdown": {sp: dict(abmpnn_by_split[sp]) for sp in ("train", "val", "test")},
     }
     return split_map, report
