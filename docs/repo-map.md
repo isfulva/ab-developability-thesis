@@ -19,9 +19,9 @@
 | `../tmp/` | No | Scratch intermediate files (cleaned at closeout) |
 
 ## 3. Dataset & Benchmark Alignment Rules
-- **Source Structures**: Read-only reuse of the 15,431 cleaned `PAIRED_HL` SAbDab complexes (`imgt_filtered_fixed_split`), re-annotated for all 6 IMGT CDRs (`H1-H3`, `L1-L3`) via `Abalign_Linux`.
-- **Chain Labels**: `{0: H, 1: L, 2: AG}`. `AntiBERTy` encodes `H` and `L` separately (using raw GitHub/pretrained weights, no nanobody LoRA); `ab_mask = (chain_labels < 2)` enforces FiLM identity protection on antigen nodes.
-- **Fair Benchmark Splitting**: Strict antibody+antigen `MMseqs2` cluster isolation (`train`/`val`/`test`) aligned with `/mnt/data4T/ZhangXuanZhe/AbMPNN/sabdab_splits.csv` (396/410 official `test` PDBs already present in our 15,431 set), ensuring zero leakage and fair comparison against `AbMPNN`, `Vanilla ProteinMPNN`, and `no_film`.
+- **Source Structures & 6-CDR Dataset (`../data/paired_hl_6cdr/`)**: Read-only scan of 15,431 PDBs in `imgt_filtered_fixed_split` (`10,990` paired `H+L` + `4,441` H-only) yields `10,835` protein/peptide paired candidates -> `10,780` H & `10,723` L annotated by `Abalign_Linux` v1.2.11 (IMGT) -> `10,662` QC-passed -> **`7,237` deduplicated `H+L+AG` 6-CDR complexes**.
+- **`.pt` Tensor Schema (`[H_Fv, L_Fv, AG_0, ...]`)**: `coords` (`[L,4,3]` float32, NaNs zeroed with `mask=0.0`), `chain_labels` (`{0: H, 1: L, 2: AG}`), `chain_encoding` (`1=H, 2=L, 3+=AG_k`), `residue_idx` (`+100` jump across physical chains), `cdr_region_id` (`0` non-CDR, `1..6` = `H1..L3`), `cdr_mask`, `h_cdr_positions`/`l_cdr_positions`/`cdr_positions`, plus `h_masked_seq`/`l_masked_seq` (`[MASK]`-tokenized via raw `BertTokenizer`). `AntiBERTy` (`AntiBERTy_md_smooth`, no LoRA) encodes `H` and `L` separately; `ab_mask = (chain_labels < 2)` enforces FiLM identity protection on antigen nodes.
+- **Fair Benchmark Splitting**: Antibody `6-CDR@0.90` (`MMseqs2`, `--min-seq-id 0.90 --cov-mode 0 -c 0.80`, `3,277` clusters, max size `59`, avoiding 4D5 scaffold chaining) aligned with `/mnt/data4T/ZhangXuanZhe/AbMPNN/sabdab_splits.csv`, plus `Ag@0.40` (`c=0.80`, `1,517` clusters) for `is_unseen_antigen` evaluation. Split: **`train=5,789` / `val=724` / `test=724`**, including **`311` `AbMPNN` official test**, **`714` `abmpnn_clean_test`** (0 `AbMPNN` train homologs), and **`146` unseen-antigen test** complexes.
 
 ## 4. Active Version vs. Historical Experiments
 - Active code lives on Git `main` (tagged/backed up to GitHub via deploy key).
