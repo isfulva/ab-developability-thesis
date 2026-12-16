@@ -1,0 +1,7 @@
+_base_: base_paired_6cdr.yaml
+exp_name: ablation_paired_plus_vhh
+data_dirs:
+  - /mnt/data4T_2/ZhangXuanZhe/ab_developability_thesis/data/paired_hl_6cdr
+  - /mnt/data4T_2/ZhangXuanZhe/ab_developability_thesis/data/vhh_3cdr
+film_layers: [enc0, enc1, enc2]
+freeze_mpnn: false

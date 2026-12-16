@@ -1,0 +1,3 @@
+model_name,model_kind,dataset,split,num_complexes,macro_cdr_nll,token_cdr_ppl,token_cdr_aar,macro_cdr_aar,h1_aar,h2_aar,h3_aar,l1_aar,l2_aar,l3_aar,interface_cdr_aar,non_interface_cdr_aar,unseen_ag_cdr_aar,scfv_cdr_aar,delta_ag_cdr_aar,delta_ag_h3_aar,delta_ag_interface_aar,crop_minus_full_aar
+vanilla_mpnn,vanilla_mpnn,paired_hl_6cdr,test,647,1.890903,6.6261,0.41903,0.418755,0.512207,0.463655,0.382142,0.391907,0.389032,0.394147,0.417658,0.419508,0.434448,0.443765,0.027067,0.050954,0.092219,0.000325
+vanilla_mpnn,vanilla_mpnn,vhh_3cdr,test,150,1.798679,6.0443,0.455777,0.455378,0.451109,0.491427,0.441463,,,,0.457501,0.454792,0.449103,,0.052032,0.071138,0.117512,-0.001382

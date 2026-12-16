@@ -1,0 +1,39 @@
+exp_name: base_paired_6cdr
+data_dirs:
+  - /mnt/data4T_2/ZhangXuanZhe/ab_developability_thesis/data/paired_hl_6cdr
+eval_data_dirs:
+  - /mnt/data4T_2/ZhangXuanZhe/ab_developability_thesis/data/paired_hl_6cdr
+  - /mnt/data4T_2/ZhangXuanZhe/ab_developability_thesis/data/vhh_3cdr
+runs_root: /mnt/data4T_2/ZhangXuanZhe/ab_developability_thesis/runs/phase1_mpnn
+pretrained_ckpt: /mnt/data4T/ZhangXuanZhe/Nano_MPNN/Nanompnn/checkpoints/vanilla_model_weights/v_48_020.pt
+
+crop_radius: 25.0
+max_ag_residues: 512
+drop_antigen: false
+
+hidden_dim: 128
+num_encoder_layers: 3
+num_decoder_layers: 3
+k_neighbors: 48
+bert_dim: 512
+film_hidden_dim: 64
+film_scale_gamma: 0.5
+film_scale_beta: 0.5
+film_layers: []
+freeze_mpnn: false
+decoding_mode: random
+
+batch_size: 16
+num_workers: 2
+epochs: 60
+warmup_epochs: 3
+early_stopping_patience: 12
+val_seeds: 3
+film_lr: 0.001
+mpnn_lr: 0.0001
+weight_decay: 0.01
+grad_clip: 1.0
+dropout: 0.1
+augment_eps: 0.1
+label_smoothing: 0.0
+seed: 42

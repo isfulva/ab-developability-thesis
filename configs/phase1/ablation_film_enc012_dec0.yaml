@@ -1,0 +1,4 @@
+_base_: base_paired_6cdr.yaml
+exp_name: ablation_film_enc012_dec0
+film_layers: [enc0, enc1, enc2, dec0]
+freeze_mpnn: false

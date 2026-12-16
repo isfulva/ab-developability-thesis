@@ -1,0 +1,4 @@
+_base_: base_paired_6cdr.yaml
+exp_name: ablation_film_enc012_eps0
+film_layers: [enc0, enc1, enc2]
+augment_eps: 0.0
