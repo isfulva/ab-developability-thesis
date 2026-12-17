@@ -1,0 +1,4 @@
+_base_: base_paired_6cdr.yaml
+exp_name: batch_b_film_enc2_eps02
+film_layers: [enc2]
+augment_eps: 0.2

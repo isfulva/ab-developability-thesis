@@ -1,0 +1,7 @@
+_base_: base_paired_6cdr.yaml
+exp_name: batch_b_abmpnn_film_enc2
+pretrained_ckpt: /mnt/data4T/ZhangXuanZhe/AbMPNN/abmpnn.pt
+film_layers: [enc2]
+film_lr: 0.001
+mpnn_lr: 0.00005
+augment_eps: 0.1

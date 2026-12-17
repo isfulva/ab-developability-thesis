@@ -46,7 +46,7 @@ def get_git_provenance(repo_dir: Path | str) -> tuple[str, bool]:
         ).strip()
         dirty = bool(
             subprocess.check_output(
-                ["git", "-C", str(repo_dir), "status", "--short"],
+                ["git", "-C", str(repo_dir), "status", "--short", "--", ".", ":(exclude)results"],
                 text=True,
             ).strip()
         )
