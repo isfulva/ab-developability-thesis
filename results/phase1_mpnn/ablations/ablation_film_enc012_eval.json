@@ -1,0 +1,276 @@
+{
+  "paired_hl_6cdr": {
+    "dataset": "paired_hl_6cdr",
+    "split": "test",
+    "teacher_forcing_plus_ag": {
+      "num_complexes": 647,
+      "num_seeds": 3,
+      "macro_cdr_nll": 1.006505,
+      "macro_cdr_ppl": 2.736,
+      "macro_cdr_aar": 0.711942,
+      "token_cdr_nll": 1.013592,
+      "token_cdr_ppl": 2.7555,
+      "token_cdr_aar": 0.709683,
+      "total_cdr_tokens_per_seed": 33817,
+      "per_cdr_aar": {
+        "H1": 0.796026,
+        "H2": 0.741769,
+        "H3": 0.584038,
+        "L1": 0.778464,
+        "L2": 0.77395,
+        "L3": 0.745887
+      },
+      "per_cdr_ppl": {
+        "H1": 2.0606,
+        "H2": 2.5365,
+        "H3": 4.0692,
+        "L1": 2.2318,
+        "L2": 2.2241,
+        "L3": 2.4835
+      },
+      "interface_cdr_aar": 0.627079,
+      "interface_cdr_ppl": 3.5382,
+      "interface_tokens_per_seed": 8740,
+      "non_interface_cdr_aar": 0.738472,
+      "non_interface_tokens_per_seed": 25077,
+      "unseen_ag_cdr_aar": 0.728685,
+      "seen_ag_cdr_aar": 0.706202,
+      "scfv_cdr_aar": 0.744499,
+      "paired_cdr_aar": 0.709683,
+      "vhh_cdr_aar": null
+    },
+    "teacher_forcing_minus_ag": {
+      "num_complexes": 647,
+      "num_seeds": 3,
+      "macro_cdr_nll": 1.120143,
+      "macro_cdr_ppl": 3.0653,
+      "macro_cdr_aar": 0.685924,
+      "token_cdr_nll": 1.12668,
+      "token_cdr_ppl": 3.0854,
+      "token_cdr_aar": 0.683749,
+      "total_cdr_tokens_per_seed": 33817,
+      "per_cdr_aar": {
+        "H1": 0.783259,
+        "H2": 0.718169,
+        "H3": 0.532027,
+        "L1": 0.766804,
+        "L2": 0.765381,
+        "L3": 0.733941
+      },
+      "per_cdr_ppl": {
+        "H1": 2.1928,
+        "H2": 2.8426,
+        "H3": 4.9795,
+        "L1": 2.3876,
+        "L2": 2.3542,
+        "L3": 2.6375
+      },
+      "interface_cdr_aar": 0.545118,
+      "interface_cdr_ppl": 5.0296,
+      "interface_tokens_per_seed": 8740,
+      "non_interface_cdr_aar": 0.732065,
+      "non_interface_tokens_per_seed": 25077,
+      "unseen_ag_cdr_aar": 0.702833,
+      "seen_ag_cdr_aar": 0.680253,
+      "scfv_cdr_aar": 0.709861,
+      "paired_cdr_aar": 0.683749,
+      "vhh_cdr_aar": null
+    },
+    "delta_ag": {
+      "delta_cdr_aar": 0.025934,
+      "delta_h3_aar": 0.052011,
+      "delta_interface_aar": 0.081961,
+      "delta_non_interface_aar": 0.006407,
+      "delta_cdr_nll": 0.113638
+    },
+    "full_length_consistency": null,
+    "temperature_sweep": [
+      {
+        "temperature": 0.1,
+        "num_samples": 5,
+        "num_complexes": 647,
+        "sample_cdr_aar_token": 0.702505,
+        "sample_cdr_aar_macro": 0.704972,
+        "sample_h3_aar": 0.567371,
+        "sample_interface_aar": 0.615584,
+        "pairwise_cdr_diversity": 0.069634,
+        "unique_cdr_fraction": 0.912828
+      },
+      {
+        "temperature": 0.2,
+        "num_samples": 5,
+        "num_complexes": 647,
+        "sample_cdr_aar_token": 0.700642,
+        "sample_cdr_aar_macro": 0.703145,
+        "sample_h3_aar": 0.564393,
+        "sample_interface_aar": 0.613707,
+        "pairwise_cdr_diversity": 0.090113,
+        "unique_cdr_fraction": 0.961669
+      },
+      {
+        "temperature": 0.3,
+        "num_samples": 5,
+        "num_complexes": 647,
+        "sample_cdr_aar_token": 0.697566,
+        "sample_cdr_aar_macro": 0.70005,
+        "sample_h3_aar": 0.561049,
+        "sample_interface_aar": 0.609474,
+        "pairwise_cdr_diversity": 0.114516,
+        "unique_cdr_fraction": 0.987326
+      },
+      {
+        "temperature": 0.5,
+        "num_samples": 5,
+        "num_complexes": 647,
+        "sample_cdr_aar_token": 0.687033,
+        "sample_cdr_aar_macro": 0.689685,
+        "sample_h3_aar": 0.546714,
+        "sample_interface_aar": 0.596133,
+        "pairwise_cdr_diversity": 0.16911,
+        "unique_cdr_fraction": 0.998145
+      },
+      {
+        "temperature": 0.8,
+        "num_samples": 5,
+        "num_complexes": 647,
+        "sample_cdr_aar_token": 0.658355,
+        "sample_cdr_aar_macro": 0.661118,
+        "sample_h3_aar": 0.514796,
+        "sample_interface_aar": 0.56087,
+        "pairwise_cdr_diversity": 0.262562,
+        "unique_cdr_fraction": 1.0
+      }
+    ]
+  },
+  "vhh_3cdr": {
+    "dataset": "vhh_3cdr",
+    "split": "test",
+    "teacher_forcing_plus_ag": {
+      "num_complexes": 150,
+      "num_seeds": 3,
+      "macro_cdr_nll": 1.654009,
+      "macro_cdr_ppl": 5.2279,
+      "macro_cdr_aar": 0.507913,
+      "token_cdr_nll": 1.653733,
+      "token_cdr_ppl": 5.2265,
+      "token_cdr_aar": 0.50691,
+      "total_cdr_tokens_per_seed": 4824,
+      "per_cdr_aar": {
+        "H1": 0.553821,
+        "H2": 0.580645,
+        "H3": 0.449322
+      },
+      "per_cdr_ppl": {
+        "H1": 4.6757,
+        "H2": 4.1603,
+        "H3": 6.1422
+      },
+      "interface_cdr_aar": 0.498003,
+      "interface_cdr_ppl": 5.2692,
+      "interface_tokens_per_seed": 1753,
+      "non_interface_cdr_aar": 0.511994,
+      "non_interface_tokens_per_seed": 3071,
+      "unseen_ag_cdr_aar": 0.492939,
+      "seen_ag_cdr_aar": 0.519286,
+      "scfv_cdr_aar": null,
+      "paired_cdr_aar": null,
+      "vhh_cdr_aar": 0.50691
+    },
+    "teacher_forcing_minus_ag": {
+      "num_complexes": 150,
+      "num_seeds": 3,
+      "macro_cdr_nll": 1.895733,
+      "macro_cdr_ppl": 6.6574,
+      "macro_cdr_aar": 0.445374,
+      "token_cdr_nll": 1.891472,
+      "token_cdr_ppl": 6.6291,
+      "token_cdr_aar": 0.445826,
+      "total_cdr_tokens_per_seed": 4824,
+      "per_cdr_aar": {
+        "H1": 0.523966,
+        "H2": 0.533566,
+        "H3": 0.36626
+      },
+      "per_cdr_ppl": {
+        "H1": 5.4073,
+        "H2": 5.1243,
+        "H3": 8.2673
+      },
+      "interface_cdr_aar": 0.356151,
+      "interface_cdr_ppl": 9.0383,
+      "interface_tokens_per_seed": 1753,
+      "non_interface_cdr_aar": 0.497015,
+      "non_interface_tokens_per_seed": 3071,
+      "unseen_ag_cdr_aar": 0.443071,
+      "seen_ag_cdr_aar": 0.448267,
+      "scfv_cdr_aar": null,
+      "paired_cdr_aar": null,
+      "vhh_cdr_aar": 0.445826
+    },
+    "delta_ag": {
+      "delta_cdr_aar": 0.061084,
+      "delta_h3_aar": 0.083062,
+      "delta_interface_aar": 0.141852,
+      "delta_non_interface_aar": 0.014979,
+      "delta_cdr_nll": 0.241724
+    },
+    "full_length_consistency": null,
+    "temperature_sweep": [
+      {
+        "temperature": 0.1,
+        "num_samples": 5,
+        "num_complexes": 150,
+        "sample_cdr_aar_token": 0.493823,
+        "sample_cdr_aar_macro": 0.49561,
+        "sample_h3_aar": 0.433415,
+        "sample_interface_aar": 0.481689,
+        "pairwise_cdr_diversity": 0.152085,
+        "unique_cdr_fraction": 0.964
+      },
+      {
+        "temperature": 0.2,
+        "num_samples": 5,
+        "num_complexes": 150,
+        "sample_cdr_aar_token": 0.491335,
+        "sample_cdr_aar_macro": 0.49265,
+        "sample_h3_aar": 0.430894,
+        "sample_interface_aar": 0.479749,
+        "pairwise_cdr_diversity": 0.192601,
+        "unique_cdr_fraction": 0.992
+      },
+      {
+        "temperature": 0.3,
+        "num_samples": 5,
+        "num_complexes": 150,
+        "sample_cdr_aar_token": 0.483499,
+        "sample_cdr_aar_macro": 0.484846,
+        "sample_h3_aar": 0.422764,
+        "sample_interface_aar": 0.470964,
+        "pairwise_cdr_diversity": 0.238598,
+        "unique_cdr_fraction": 0.998667
+      },
+      {
+        "temperature": 0.5,
+        "num_samples": 5,
+        "num_complexes": 150,
+        "sample_cdr_aar_token": 0.470564,
+        "sample_cdr_aar_macro": 0.471752,
+        "sample_h3_aar": 0.406829,
+        "sample_interface_aar": 0.450998,
+        "pairwise_cdr_diversity": 0.332246,
+        "unique_cdr_fraction": 1.0
+      },
+      {
+        "temperature": 0.8,
+        "num_samples": 5,
+        "num_complexes": 150,
+        "sample_cdr_aar_token": 0.434453,
+        "sample_cdr_aar_macro": 0.436338,
+        "sample_h3_aar": 0.369024,
+        "sample_interface_aar": 0.415174,
+        "pairwise_cdr_diversity": 0.466087,
+        "unique_cdr_fraction": 1.0
+      }
+    ]
+  }
+}

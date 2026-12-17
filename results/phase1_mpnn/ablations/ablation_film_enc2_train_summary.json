@@ -1,0 +1,82 @@
+{
+  "exp_name": "ablation_film_enc2",
+  "best_epoch": 7,
+  "best_val_macro_nll": 0.939688,
+  "epoch0_val": {
+    "num_complexes": 662,
+    "num_seeds": 3,
+    "macro_cdr_nll": 1.836388,
+    "macro_cdr_ppl": 6.2738,
+    "macro_cdr_aar": 0.432626,
+    "token_cdr_nll": 1.839323,
+    "token_cdr_ppl": 6.2923,
+    "token_cdr_aar": 0.43153,
+    "total_cdr_tokens_per_seed": 34543,
+    "per_cdr_aar": {
+      "H1": 0.511621,
+      "H2": 0.493431,
+      "H3": 0.379129,
+      "L1": 0.396973,
+      "L2": 0.452749,
+      "L3": 0.419776
+    },
+    "per_cdr_ppl": {
+      "H1": 5.209,
+      "H2": 5.1911,
+      "H3": 7.6533,
+      "L1": 6.2553,
+      "L2": 5.4805,
+      "L3": 6.5407
+    },
+    "interface_cdr_aar": 0.431234,
+    "interface_cdr_ppl": 6.3583,
+    "interface_tokens_per_seed": 8798,
+    "non_interface_cdr_aar": 0.431631,
+    "non_interface_tokens_per_seed": 25745,
+    "unseen_ag_cdr_aar": 0.466906,
+    "seen_ag_cdr_aar": 0.425898,
+    "scfv_cdr_aar": 0.501374,
+    "paired_cdr_aar": 0.43153,
+    "vhh_cdr_aar": null
+  },
+  "best_val_metrics": {
+    "num_complexes": 662,
+    "num_seeds": 3,
+    "macro_cdr_nll": 0.939688,
+    "macro_cdr_ppl": 2.5592,
+    "macro_cdr_aar": 0.730556,
+    "token_cdr_nll": 0.951684,
+    "token_cdr_ppl": 2.5901,
+    "token_cdr_aar": 0.726795,
+    "total_cdr_tokens_per_seed": 34543,
+    "per_cdr_aar": {
+      "H1": 0.774006,
+      "H2": 0.770286,
+      "H3": 0.604561,
+      "L1": 0.809978,
+      "L2": 0.834745,
+      "L3": 0.757548
+    },
+    "per_cdr_ppl": {
+      "H1": 2.3069,
+      "H2": 2.2118,
+      "H3": 3.8449,
+      "L1": 1.9613,
+      "L2": 1.7481,
+      "L3": 2.3531
+    },
+    "interface_cdr_aar": 0.66966,
+    "interface_cdr_ppl": 3.0778,
+    "interface_tokens_per_seed": 8798,
+    "non_interface_cdr_aar": 0.74632,
+    "non_interface_tokens_per_seed": 25745,
+    "unseen_ag_cdr_aar": 0.751897,
+    "seen_ag_cdr_aar": 0.722798,
+    "scfv_cdr_aar": 0.771888,
+    "paired_cdr_aar": 0.726795,
+    "vhh_cdr_aar": null
+  },
+  "epochs_completed": 19,
+  "trainable_params": 1710085,
+  "run_dir": "/mnt/data4T_2/ZhangXuanZhe/ab_developability_thesis/runs/phase1_mpnn/20261217_141348_ablation_film_enc2"
+}
