@@ -27,7 +27,7 @@ from abdev.models.protein_mpnn import (
     build_decoding_order,
     cat_neighbors_nodes,
 )
-from abdev.train.trainer import compute_per_complex_cdr_nll, train_phase1
+from abdev.train.trainer import _build_schedulers, compute_per_complex_cdr_nll, train_phase1
 
 VANILLA_CKPT = "/mnt/data4T/ZhangXuanZhe/Nano_MPNN/Nanompnn/checkpoints/vanilla_model_weights/v_48_020.pt"
 ABMPNN_CKPT = "/mnt/data4T/ZhangXuanZhe/AbMPNN/abmpnn.pt"
@@ -378,6 +378,45 @@ class TestPhase1Models(unittest.TestCase):
 
         self.assertTrue(torch.equal(bw_fast, bw_ref))
         self.assertTrue(torch.equal(fw_fast, fw_ref))
+
+
+
+    def test_10_plateau_scheduler_and_cosine_compat(self) -> None:
+        p1 = torch.nn.Parameter(torch.zeros(2))
+        p2 = torch.nn.Parameter(torch.zeros(2))
+        opt_cos = torch.optim.AdamW([{"params": [p1], "lr": 1e-3}, {"params": [p2], "lr": 1e-4}])
+        mode_c, step_c, plat_c = _build_schedulers(opt_cos, {"epochs": 10, "warmup_epochs": 2, "lr_scheduler": "cosine"}, optim_steps_per_epoch=2)
+        self.assertEqual(mode_c, "cosine")
+        self.assertIsNone(plat_c)
+        self.assertAlmostEqual(opt_cos.param_groups[0]["lr"], 2.5e-4, places=8)
+        for _ in range(4):
+            opt_cos.step()
+            step_c.step()
+        self.assertAlmostEqual(opt_cos.param_groups[0]["lr"], 1e-3, places=7)
+
+        q1 = torch.nn.Parameter(torch.zeros(2))
+        q2 = torch.nn.Parameter(torch.zeros(2))
+        opt_p = torch.optim.AdamW([{"params": [q1], "lr": 1e-3}, {"params": [q2], "lr": 1e-4}])
+        cfg_p = {"epochs": 20, "warmup_epochs": 1, "lr_scheduler": "plateau", "plateau_factor": 0.2, "plateau_patience": 2, "min_lr_ratio": 0.01}
+        mode_p, step_p, plat_p = _build_schedulers(opt_p, cfg_p, optim_steps_per_epoch=2)
+        self.assertEqual(mode_p, "plateau")
+        self.assertIsNotNone(plat_p)
+        for _ in range(2):
+            opt_p.step()
+            step_p.step()
+        self.assertAlmostEqual(opt_p.param_groups[0]["lr"], 1e-3, places=8)
+        self.assertAlmostEqual(opt_p.param_groups[1]["lr"], 1e-4, places=8)
+
+        plat_p.step(1.00)
+        self.assertAlmostEqual(opt_p.param_groups[0]["lr"], 1e-3, places=8)
+        for _ in range(3):
+            plat_p.step(1.00)
+        self.assertAlmostEqual(opt_p.param_groups[0]["lr"], 2e-4, places=8)
+        self.assertAlmostEqual(opt_p.param_groups[1]["lr"], 2e-5, places=8)
+        for _ in range(10):
+            plat_p.step(1.00)
+        self.assertAlmostEqual(opt_p.param_groups[0]["lr"], 1e-5, places=8)
+        self.assertAlmostEqual(opt_p.param_groups[1]["lr"], 1e-6, places=9)
 
 
 if __name__ == "__main__":

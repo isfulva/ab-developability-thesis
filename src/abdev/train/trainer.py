@@ -14,7 +14,7 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 from torch.optim import AdamW
-from torch.optim.lr_scheduler import LambdaLR
+from torch.optim.lr_scheduler import LambdaLR, ReduceLROnPlateau
 from torch.utils.data import DataLoader
 from torch.utils.tensorboard import SummaryWriter
 
@@ -295,6 +295,46 @@ def _build_warmup_cosine_scheduler(
     return LambdaLR(optimizer, lr_lambda)
 
 
+def _build_schedulers(
+    optimizer: AdamW,
+    cfg: dict,
+    optim_steps_per_epoch: int,
+) -> tuple[str, LambdaLR, ReduceLROnPlateau | None]:
+    epochs = int(cfg.get("epochs", 60))
+    warmup_epochs = int(cfg.get("warmup_epochs", 3))
+    warmup_steps = warmup_epochs * optim_steps_per_epoch
+    mode = str(cfg.get("lr_scheduler", "cosine")).lower()
+    if mode == "cosine":
+        sched = _build_warmup_cosine_scheduler(
+            optimizer,
+            warmup_steps=warmup_steps,
+            total_steps=epochs * optim_steps_per_epoch,
+        )
+        return "cosine", sched, None
+    if mode == "plateau":
+        base_lrs = [float(g["lr"]) for g in optimizer.param_groups]
+        min_lr_ratio = float(cfg.get("min_lr_ratio", 0.01))
+        min_lrs = [max(1e-7, lr * min_lr_ratio) for lr in base_lrs]
+
+        def warmup_lambda(step: int) -> float:
+            if warmup_steps > 0 and step < warmup_steps:
+                return max(0.05, float(step + 1) / float(warmup_steps))
+            return 1.0
+
+        warmup_sched = LambdaLR(optimizer, warmup_lambda)
+        plateau_sched = ReduceLROnPlateau(
+            optimizer,
+            mode="min",
+            factor=float(cfg.get("plateau_factor", 0.2)),
+            patience=int(cfg.get("plateau_patience", 3)),
+            threshold=1e-4,
+            threshold_mode="abs",
+            min_lr=min_lrs,
+        )
+        return "plateau", warmup_sched, plateau_sched
+    raise ValueError(f"Unsupported lr_scheduler={mode!r}; expected cosine or plateau")
+
+
 def train_phase1(
     model: FiLMProteinMPNN,
     train_loader: DataLoader,
@@ -329,11 +369,11 @@ def train_phase1(
     optim_steps_per_epoch = max(1, math.ceil(num_train_batches / grad_accum_steps))
 
     optimizer = AdamW(param_groups, betas=(0.9, 0.98), eps=1e-8)
-    scheduler = _build_warmup_cosine_scheduler(
-        optimizer,
-        warmup_steps=warmup_epochs * optim_steps_per_epoch,
-        total_steps=epochs * optim_steps_per_epoch,
+    warmup_steps = warmup_epochs * optim_steps_per_epoch
+    sched_mode, step_scheduler, plateau_scheduler = _build_schedulers(
+        optimizer, cfg, optim_steps_per_epoch
     )
+    global_step = 0
 
     git_sha, git_dirty = get_git_provenance(repo_dir)
     run_meta = {
@@ -393,7 +433,9 @@ def train_phase1(
                     [p for g in param_groups for p in g["params"]], grad_clip
                 )
                 optimizer.step()
-                scheduler.step()
+                if sched_mode == "cosine" or global_step < warmup_steps:
+                    step_scheduler.step()
+                global_step += 1
                 optimizer.zero_grad(set_to_none=True)
 
             with torch.no_grad():
@@ -418,6 +460,8 @@ def train_phase1(
         )
         elapsed = time.time() - t0
         cur_lr = optimizer.param_groups[0]["lr"]
+        if plateau_scheduler is not None and epoch > warmup_epochs:
+            plateau_scheduler.step(val_m["macro_cdr_nll"])
 
         writer.add_scalar("train/cdr_nll", train_nll, epoch)
         writer.add_scalar("train/cdr_aar", train_aar, epoch)

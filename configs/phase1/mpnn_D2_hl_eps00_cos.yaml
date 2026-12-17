@@ -1,0 +1,6 @@
+_base_: base_paired_6cdr.yaml
+exp_name: mpnn_D2_hl_eps00_cos
+film_layers: [dec2]
+freeze_mpnn: false
+augment_eps: 0.0
+lr_scheduler: cosine

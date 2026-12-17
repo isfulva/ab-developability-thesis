@@ -1,0 +1,9 @@
+_base_: base_paired_6cdr.yaml
+exp_name: mpnn_E2D2_hl_eps00_plateau
+film_layers: [enc2, dec2]
+freeze_mpnn: false
+augment_eps: 0.0
+lr_scheduler: plateau
+plateau_factor: 0.2
+plateau_patience: 3
+min_lr_ratio: 0.01
