@@ -1,0 +1,4 @@
+_base_: base_paired_6cdr.yaml
+exp_name: batch_c_film_enc2_dec012
+film_layers: [enc2, dec0, dec1, dec2]
+freeze_mpnn: false
