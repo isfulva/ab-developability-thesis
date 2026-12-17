@@ -348,13 +348,12 @@ def _build_backward_masks(
     E_idx: torch.Tensor,
     mask: torch.Tensor,
 ) -> tuple[torch.Tensor, torch.Tensor]:
-    """Compute backward (already decoded) and forward (encoder-only) edge attention masks."""
-    device = E_idx.device
-    mask_size = E_idx.shape[1]
-    perm_rev = F.one_hot(decoding_order, num_classes=mask_size).float()
-    tri = 1.0 - torch.triu(torch.ones((mask_size, mask_size), device=device))
-    order_mask_bw = torch.einsum("ij,biq,bjp->bqp", tri, perm_rev, perm_rev)
-    mask_attend = torch.gather(order_mask_bw, 2, E_idx).unsqueeze(-1)
+    """Compute backward (already decoded) and forward (encoder-only) edge attention masks in O(B*L*K)."""
+    rank = torch.argsort(decoding_order, dim=-1)  # [B, L]
+    neighbor_rank = torch.gather(
+        rank.unsqueeze(1).expand(-1, E_idx.shape[1], -1), 2, E_idx
+    )  # [B, L, K]
+    mask_attend = (neighbor_rank < rank.unsqueeze(-1)).to(mask.dtype).unsqueeze(-1)
     mask_1D = mask.view(mask.size(0), mask.size(1), 1, 1)
     mask_bw = mask_1D * mask_attend
     mask_fw = mask_1D * (1.0 - mask_attend)

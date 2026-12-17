@@ -359,5 +359,26 @@ class TestPhase1Models(unittest.TestCase):
             self.assertEqual(summary["epochs_completed"], 2)
 
 
+    def test_9_backward_mask_exact_equivalence(self) -> None:
+        torch.manual_seed(123)
+        B, L, K = 3, 64, 16
+        decoding_order = torch.stack([torch.randperm(L) for _ in range(B)], dim=0)
+        E_idx = torch.randint(0, L, (B, L, K))
+        mask = (torch.rand(B, L) > 0.15).float()
+
+        bw_fast, fw_fast = _build_backward_masks(decoding_order, E_idx, mask)
+
+        perm_rev = F.one_hot(decoding_order, num_classes=L).float()
+        tri = 1.0 - torch.triu(torch.ones((L, L)))
+        order_mask_bw = torch.einsum("ij,biq,bjp->bqp", tri, perm_rev, perm_rev)
+        mask_attend = torch.gather(order_mask_bw, 2, E_idx).unsqueeze(-1)
+        mask_1D = mask.view(B, L, 1, 1)
+        bw_ref = mask_1D * mask_attend
+        fw_ref = mask_1D * (1.0 - mask_attend)
+
+        self.assertTrue(torch.equal(bw_fast, bw_ref))
+        self.assertTrue(torch.equal(fw_fast, fw_ref))
+
+
 if __name__ == "__main__":
     unittest.main()
