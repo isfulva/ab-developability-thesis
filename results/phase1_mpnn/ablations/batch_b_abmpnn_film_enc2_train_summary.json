@@ -1,0 +1,82 @@
+{
+  "exp_name": "batch_b_abmpnn_film_enc2",
+  "best_epoch": 7,
+  "best_val_macro_nll": 0.905882,
+  "epoch0_val": {
+    "num_complexes": 662,
+    "num_seeds": 3,
+    "macro_cdr_nll": 1.129021,
+    "macro_cdr_ppl": 3.0926,
+    "macro_cdr_aar": 0.671442,
+    "token_cdr_nll": 1.152119,
+    "token_cdr_ppl": 3.1649,
+    "token_cdr_aar": 0.664119,
+    "total_cdr_tokens_per_seed": 34543,
+    "per_cdr_aar": {
+      "H1": 0.735352,
+      "H2": 0.692942,
+      "H3": 0.581287,
+      "L1": 0.707297,
+      "L2": 0.733599,
+      "L3": 0.663364
+    },
+    "per_cdr_ppl": {
+      "H1": 2.5753,
+      "H2": 2.9238,
+      "H3": 4.0882,
+      "L1": 2.7282,
+      "L2": 2.4879,
+      "L3": 3.1711
+    },
+    "interface_cdr_aar": 0.616466,
+    "interface_cdr_ppl": 3.5749,
+    "interface_tokens_per_seed": 8798,
+    "non_interface_cdr_aar": 0.680404,
+    "non_interface_tokens_per_seed": 25745,
+    "unseen_ag_cdr_aar": 0.710441,
+    "seen_ag_cdr_aar": 0.656745,
+    "scfv_cdr_aar": 0.750294,
+    "paired_cdr_aar": 0.664119,
+    "vhh_cdr_aar": null
+  },
+  "best_val_metrics": {
+    "num_complexes": 662,
+    "num_seeds": 3,
+    "macro_cdr_nll": 0.905882,
+    "macro_cdr_ppl": 2.4741,
+    "macro_cdr_aar": 0.737724,
+    "token_cdr_nll": 0.920044,
+    "token_cdr_ppl": 2.5094,
+    "token_cdr_aar": 0.732913,
+    "total_cdr_tokens_per_seed": 34543,
+    "per_cdr_aar": {
+      "H1": 0.786361,
+      "H2": 0.772282,
+      "H3": 0.614661,
+      "L1": 0.815575,
+      "L2": 0.833915,
+      "L3": 0.757702
+    },
+    "per_cdr_ppl": {
+      "H1": 2.2556,
+      "H2": 2.2235,
+      "H3": 3.5806,
+      "L1": 1.9144,
+      "L2": 1.7306,
+      "L3": 2.3155
+    },
+    "interface_cdr_aar": 0.679662,
+    "interface_cdr_ppl": 2.9282,
+    "interface_tokens_per_seed": 8798,
+    "non_interface_cdr_aar": 0.75111,
+    "non_interface_tokens_per_seed": 25745,
+    "unseen_ag_cdr_aar": 0.767004,
+    "seen_ag_cdr_aar": 0.727485,
+    "scfv_cdr_aar": 0.773066,
+    "paired_cdr_aar": 0.732913,
+    "vhh_cdr_aar": null
+  },
+  "epochs_completed": 19,
+  "trainable_params": 1710085,
+  "run_dir": "/mnt/data4T_2/ZhangXuanZhe/ab_developability_thesis/runs/phase1_mpnn/20261217_184647_batch_b_abmpnn_film_enc2"
+}
