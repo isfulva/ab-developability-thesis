@@ -1,0 +1,82 @@
+{
+  "exp_name": "mpnn_D2_joint_eps00_plateau",
+  "best_epoch": 11,
+  "best_val_macro_nll": 0.984218,
+  "epoch0_val": {
+    "num_complexes": 813,
+    "num_seeds": 3,
+    "macro_cdr_nll": 1.826198,
+    "macro_cdr_ppl": 6.2102,
+    "macro_cdr_aar": 0.437723,
+    "token_cdr_nll": 1.831816,
+    "token_cdr_ppl": 6.2452,
+    "token_cdr_aar": 0.435191,
+    "total_cdr_tokens_per_seed": 39146,
+    "per_cdr_aar": {
+      "H1": 0.5003,
+      "H2": 0.500554,
+      "H3": 0.388721,
+      "L1": 0.396973,
+      "L2": 0.452749,
+      "L3": 0.419776
+    },
+    "per_cdr_ppl": {
+      "H1": 5.3475,
+      "H2": 5.1273,
+      "H3": 7.4302,
+      "L1": 6.2553,
+      "L2": 5.4805,
+      "L3": 6.5407
+    },
+    "interface_cdr_aar": 0.437797,
+    "interface_cdr_ppl": 6.2354,
+    "interface_tokens_per_seed": 10514,
+    "non_interface_cdr_aar": 0.434234,
+    "non_interface_tokens_per_seed": 28632,
+    "unseen_ag_cdr_aar": 0.467105,
+    "seen_ag_cdr_aar": 0.429318,
+    "scfv_cdr_aar": 0.501374,
+    "paired_cdr_aar": 0.43153,
+    "vhh_cdr_aar": 0.462669
+  },
+  "best_val_metrics": {
+    "num_complexes": 813,
+    "num_seeds": 3,
+    "macro_cdr_nll": 0.984218,
+    "macro_cdr_ppl": 2.6757,
+    "macro_cdr_aar": 0.718106,
+    "token_cdr_nll": 0.966921,
+    "token_cdr_ppl": 2.6298,
+    "token_cdr_aar": 0.72279,
+    "total_cdr_tokens_per_seed": 39146,
+    "per_cdr_aar": {
+      "H1": 0.762162,
+      "H2": 0.767199,
+      "H3": 0.607499,
+      "L1": 0.817579,
+      "L2": 0.845541,
+      "L3": 0.75956
+    },
+    "per_cdr_ppl": {
+      "H1": 2.4484,
+      "H2": 2.2199,
+      "H3": 3.8332,
+      "L1": 1.9278,
+      "L2": 1.6852,
+      "L3": 2.2836
+    },
+    "interface_cdr_aar": 0.661975,
+    "interface_cdr_ppl": 3.1159,
+    "interface_tokens_per_seed": 10514,
+    "non_interface_cdr_aar": 0.745122,
+    "non_interface_tokens_per_seed": 28632,
+    "unseen_ag_cdr_aar": 0.735525,
+    "seen_ag_cdr_aar": 0.720446,
+    "scfv_cdr_aar": 0.786023,
+    "paired_cdr_aar": 0.735605,
+    "vhh_cdr_aar": 0.62662
+  },
+  "epochs_completed": 23,
+  "trainable_params": 1710085,
+  "run_dir": "/mnt/data4T_2/ZhangXuanZhe/ab_developability_thesis/runs/phase1_mpnn/20261218_081406_mpnn_D2_joint_eps00_plateau"
+}
